@@ -25,15 +25,16 @@ CREATE TABLE IF NOT EXISTS workflow_steps (
   FOREIGN KEY (workflow_id) REFERENCES automation_workflows(id) ON DELETE CASCADE
 );
 
--- Scheduled Emails table
+-- Scheduled Emails Table
 CREATE TABLE IF NOT EXISTS scheduled_emails (
   id INT AUTO_INCREMENT PRIMARY KEY,
   email_template_id INT NOT NULL,
-  recipient_type ENUM('client', 'client_group', 'all') NOT NULL,
-  recipient_data JSON,
-  scheduled_date TIMESTAMP NOT NULL,
-  sent_date TIMESTAMP NULL,
-  status ENUM('scheduled', 'sent', 'failed', 'cancelled') DEFAULT 'scheduled',
+  recipient VARCHAR(255) NOT NULL,
+  subject VARCHAR(255) NOT NULL,
+  body TEXT NOT NULL,
+  scheduled_date DATETIME NOT NULL,
+  status ENUM('scheduled', 'sent', 'failed') DEFAULT 'scheduled',
+  sent_date DATETIME NULL,
   created_by INT NOT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,

@@ -1,7 +1,8 @@
 "use server"
 
-import { query } from "@/lib/server-db"
+import { query, transaction } from "@/lib/db"
 import { requireAuth } from "@/lib/server-auth"
+import { trackUsage } from "@/lib/subscription-limits"
 
 export type InvoiceItem = {
   id?: number
@@ -99,17 +100,13 @@ export async function createInvoice(data: {
   const user = await requireAuth()
 
   try {
-    // Start a transaction
-    const connection = await (await import("@/lib/db")).createConnection()
-    await connection.beginTransaction()
-
-    try {
-      // Create invoice
-      const [invoiceResult] = (await connection.execute(
-        `INSERT INTO invoices 
+    // Use the new transaction function
+    const results = await transaction([
+      {
+        sql: `INSERT INTO invoices 
         (invoice_number, client_id, issue_date, due_date, subtotal, tax_rate, tax_amount, total, notes, created_by) 
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [
+        params: [
           data.invoice_number,
           data.client_id,
           data.issue_date,
@@ -120,35 +117,26 @@ export async function createInvoice(data: {
           data.total,
           data.notes || null,
           user.id,
-        ],
-      )) as any
+        ]
+      },
+      // Create invoice items queries
+      ...data.items.map(item => ({
+        sql: `INSERT INTO invoice_items 
+        (invoice_id, description, quantity, rate, amount) 
+        VALUES (LAST_INSERT_ID(), ?, ?, ?, ?)`,
+        params: [item.description, item.quantity, item.rate, item.amount]
+      }))
+    ])
 
-      const invoiceId = invoiceResult.insertId
+    const invoiceId = (results[0] as any).insertId
 
-      // Create invoice items
-      for (const item of data.items) {
-        await connection.execute(
-          `INSERT INTO invoice_items 
-          (invoice_id, description, quantity, rate, amount) 
-          VALUES (?, ?, ?, ?, ?)`,
-          [invoiceId, item.description, item.quantity, item.rate, item.amount],
-        )
-      }
+    // Track invoice creation for usage limits
+    await trackUsage(user.id, 'invoice', 1)
 
-      // Commit the transaction
-      await connection.commit()
-
-      return {
-        success: true,
-        message: "Invoice created successfully",
-        invoiceId,
-      }
-    } catch (error) {
-      // Rollback the transaction on error
-      await connection.rollback()
-      throw error
-    } finally {
-      await connection.end()
+    return {
+      success: true,
+      message: "Invoice created successfully",
+      invoiceId,
     }
   } catch (error) {
     console.error("Create invoice error:", error)
@@ -175,19 +163,15 @@ export async function updateInvoice(
   const user = await requireAuth()
 
   try {
-    // Start a transaction
-    const connection = await (await import("@/lib/db")).createConnection()
-    await connection.beginTransaction()
-
-    try {
-      // Update invoice
-      await connection.execute(
-        `UPDATE invoices SET 
+    // Use the new transaction function
+    await transaction([
+      {
+        sql: `UPDATE invoices SET 
         invoice_number = ?, client_id = ?, issue_date = ?, due_date = ?, 
         subtotal = ?, tax_rate = ?, tax_amount = ?, total = ?, 
         ${data.status ? "status = ?," : ""} notes = ?
         WHERE id = ? AND created_by = ?`,
-        [
+        params: [
           data.invoice_number,
           data.client_id,
           data.issue_date,
@@ -200,33 +184,22 @@ export async function updateInvoice(
           data.notes || null,
           id,
           user.id,
-        ],
-      )
-
-      // Delete existing invoice items
-      await connection.execute("DELETE FROM invoice_items WHERE invoice_id = ?", [id])
-
+        ]
+      },
+      {
+        sql: "DELETE FROM invoice_items WHERE invoice_id = ?",
+        params: [id]
+      },
       // Create new invoice items
-      for (const item of data.items) {
-        await connection.execute(
-          `INSERT INTO invoice_items 
-          (invoice_id, description, quantity, rate, amount) 
-          VALUES (?, ?, ?, ?, ?)`,
-          [id, item.description, item.quantity, item.rate, item.amount],
-        )
-      }
+      ...data.items.map(item => ({
+        sql: `INSERT INTO invoice_items 
+        (invoice_id, description, quantity, rate, amount) 
+        VALUES (?, ?, ?, ?, ?)`,
+        params: [id, item.description, item.quantity, item.rate, item.amount]
+      }))
+    ])
 
-      // Commit the transaction
-      await connection.commit()
-
-      return { success: true, message: "Invoice updated successfully" }
-    } catch (error) {
-      // Rollback the transaction on error
-      await connection.rollback()
-      throw error
-    } finally {
-      await connection.end()
-    }
+    return { success: true, message: "Invoice updated successfully" }
   } catch (error) {
     console.error("Update invoice error:", error)
     return { success: false, message: "Failed to update invoice" }
@@ -243,6 +216,159 @@ export async function updateInvoiceStatus(id: number, status: "draft" | "sent" |
   } catch (error) {
     console.error("Update invoice status error:", error)
     return { success: false, message: "Failed to update invoice status" }
+  }
+}
+
+/**
+ * Mark an invoice as paid
+ */
+export async function markInvoiceAsPaid(id: number) {
+  return updateInvoiceStatus(id, "paid");
+}
+
+/**
+ * Send a reminder email for an invoice
+ */
+export async function sendInvoiceReminder(id: number, customMessage?: string) {
+  const user = await requireAuth()
+
+  try {
+    // Get invoice details with client information
+    const invoices = (await query(
+      `SELECT i.*, c.name as client_name, c.email as client_email
+      FROM invoices i
+      JOIN clients c ON i.client_id = c.id
+      WHERE i.id = ? AND i.created_by = ?`,
+      [id, user.id],
+    )) as any[]
+
+    if (invoices.length === 0) {
+      return { success: false, message: "Invoice not found" }
+    }
+
+    const invoice = invoices[0]
+    
+    // Check if client has an email
+    if (!invoice.client_email) {
+      return { success: false, message: "Client does not have an email address" }
+    }
+
+    // Import formatCurrency function
+    const { formatCurrency } = await import('@/lib/utils')
+    
+    // Get currency from user settings or default to GBP
+    const currency = 'GBP' // TODO: Get from user settings
+
+    // Format dates for the email
+    const formatDate = (dateString: string) => {
+      const date = new Date(dateString)
+      return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
+    }
+
+    // Create reminder email content
+    const reminderContent = `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #eee; border-radius: 5px; overflow: hidden;">
+        <div style="background-color: #f0f0f0; padding: 20px; display: flex; justify-content: space-between; align-items: center;">
+          <div style="font-size: 22px; font-weight: bold; color: #2962ff;">${user.name || 'Your Service Provider'}</div>
+          <div style="text-align: right;">
+            <div style="font-size: 24px; font-weight: bold; color: #2962ff;">PAYMENT REMINDER</div>
+            <div style="color: #505050;">#${invoice.invoice_number}</div>
+          </div>
+        </div>
+        
+        <div style="padding: 30px;">
+          <div style="margin-bottom: 20px;">
+            <p>Dear ${invoice.client_name},</p>
+            
+            <p>This is a friendly reminder that your invoice #${invoice.invoice_number} for the amount of ${formatCurrency(Number(invoice.total), currency)} is currently outstanding${invoice.due_date ? ` and was due on ${formatDate(invoice.due_date)}` : ''}.</p>
+          </div>
+          
+          <div style="background-color: #f0f0f0; padding: 20px; border-radius: 4px; margin: 25px 0;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+              <div style="font-weight: bold; color: #505050;">Invoice Number:</div>
+              <div>${invoice.invoice_number}</div>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+              <div style="font-weight: bold; color: #505050;">Issue Date:</div>
+              <div>${formatDate(invoice.issue_date)}</div>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+              <div style="font-weight: bold; color: #505050;">Due Date:</div>
+              <div>${invoice.due_date ? formatDate(invoice.due_date) : 'As soon as possible'}</div>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+              <div style="font-weight: bold; color: #505050;">Amount Due:</div>
+              <div style="font-weight: bold; color: #e74c3c;">${formatCurrency(Number(invoice.total), currency)}</div>
+            </div>
+          </div>
+          
+          ${customMessage ? `<div style="margin: 20px 0; padding: 15px; border-left: 4px solid #2962ff; background-color: #f5f5f5;"><p>${customMessage}</p></div>` : ''}
+          
+          <div style="margin: 25px 0;">
+            <p>If you have already made this payment, please disregard this reminder and accept our thanks.</p>
+            
+            <p>If you have any questions regarding this invoice or need assistance with payment options, please don't hesitate to contact us.</p>
+          </div>
+          
+          <div style="margin-top: 30px;">
+            <p>Best regards,<br>${user.name || 'Your Service Provider'}</p>
+          </div>
+        </div>
+        
+        <div style="background-color: #f0f0f0; padding: 20px; text-align: center; color: #505050; font-size: 12px;">
+          <p style="margin: 0;">${user.name || 'Your Service Provider'} | ${user.email || ''}</p>
+        </div>
+      </div>
+    `
+
+    // Send the reminder email
+    const { sendEmail } = await import('@/lib/email')
+    const emailResult = await sendEmail({
+      to: invoice.client_email,
+      subject: `Reminder: Invoice #${invoice.invoice_number} from ${user.name || 'Your Service Provider'}`,
+      html: reminderContent,
+    })
+
+    if (!emailResult.success) {
+      console.error("Email failed to send:", emailResult.error)
+      return { 
+        success: false, 
+        message: "Failed to send reminder email", 
+        error: emailResult.error 
+      }
+    }
+
+    // Update invoice status to "sent" if it was in "draft" status
+    if (invoice.status === 'draft') {
+      await query("UPDATE invoices SET status = 'sent' WHERE id = ?", [id])
+    }
+
+    // Log the email in email_logs if the table exists
+    try {
+      await query(
+        `INSERT INTO email_logs 
+        (email_template_id, recipient, subject, body, status) 
+        VALUES (?, ?, ?, ?, ?)`,
+        [
+          null, 
+          invoice.client_email, 
+          `Reminder: Invoice #${invoice.invoice_number}`, 
+          reminderContent,
+          "sent"
+        ]
+      )
+    } catch (error) {
+      // If email_logs table doesn't exist or other error, just log to console
+      console.log("Could not log email to database:", error)
+    }
+
+    return { 
+      success: true, 
+      message: `Reminder email sent to ${invoice.client_name} (${invoice.client_email})` 
+    }
+  } catch (error) {
+    console.error("Send invoice reminder error:", error)
+    return { success: false, message: "Failed to send reminder email" }
   }
 }
 

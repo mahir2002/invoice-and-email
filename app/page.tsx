@@ -1,168 +1,270 @@
-import Link from "next/link"
-import { Button } from "@/components/ui/button"
-import { ArrowRight, CheckCircle2, FileText, Mail } from "lucide-react"
+import Link from "next/link";
+import { ArrowRight, Check, Mail, FileText, Bot, BarChart3, Users, Clock } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import Navbar from '@/components/Navbar';
 
-export default function Home() {
+export default function HomePage() {
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-background px-4 sm:px-6">
-        <div className="flex items-center gap-2 font-semibold">
-          <span className="h-6 w-6 rounded-md bg-primary text-xs font-medium text-primary-foreground flex items-center justify-center">
-            AF
-          </span>
-          <span>AutoFlow</span>
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50">
+      <Navbar />
+
+      {/* Hero Section */}
+      <section className="relative px-4 pt-16 pb-20 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center">
+            <h1 className="text-4xl font-bold tracking-tight text-gray-900 sm:text-6xl">
+              Streamline Your Business with
+              <span className="text-primary"> AutoFlow</span>
+            </h1>
+            <p className="mt-6 text-lg leading-8 text-gray-700 max-w-3xl mx-auto">
+              Complete business automation platform with AI-powered invoice management, 
+              email automation, and workflow optimization. Transform your business operations today.
+            </p>
+            <div className="mt-10 flex items-center justify-center gap-x-6">
+              <Link href="/register">
+                <Button size="lg" className="bg-primary hover:bg-primary/90 text-white">
+                  Get Started
+                  <ArrowRight className="ml-2 h-5 w-5" />
+                </Button>
+              </Link>
+              <Link href="/pricing">
+                <Button variant="outline" size="lg" className="border-primary/20 text-primary hover:bg-primary/5">
+                  View Pricing
+                </Button>
+              </Link>
+            </div>
+          </div>
         </div>
-        <div className="ml-auto flex items-center gap-4">
-          <Button variant="ghost" size="sm" asChild>
-            <Link href="/login">Sign in</Link>
+      </section>
+
+      {/* Features Section */}
+      <section id="features" className="py-20 bg-gray-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <h2 className="text-3xl font-bold text-gray-900 sm:text-4xl">
+              Powerful Business Solutions
+            </h2>
+            <p className="mt-4 text-lg text-gray-600">
+              Everything you need to automate and optimize your business processes
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <Card className="bg-white border border-gray-200 shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
+              <CardContent className="p-8">
+                <div className="h-12 w-12 bg-primary/10 rounded-lg flex items-center justify-center mb-6">
+                  <FileText className="h-6 w-6 text-primary" />
+                </div>
+                <h3 className="text-xl font-semibold text-gray-900 mb-4">Invoice Automation</h3>
+                <p className="text-gray-600 mb-6 leading-relaxed">
+                  Automated invoice generation, tracking, and management with smart templates and AI assistance.
+                </p>
+                <ul className="space-y-3">
+                  <li className="flex items-center text-sm text-gray-700">
+                    <Check className="h-4 w-4 text-primary mr-3 flex-shrink-0" />
+                    Automated invoice creation
+                  </li>
+                  <li className="flex items-center text-sm text-gray-700">
+                    <Check className="h-4 w-4 text-primary mr-3 flex-shrink-0" />
+                    Payment tracking
+                  </li>
+                  <li className="flex items-center text-sm text-gray-700">
+                    <Check className="h-4 w-4 text-primary mr-3 flex-shrink-0" />
+                    Custom templates
+                  </li>
+                </ul>
+              </CardContent>
+            </Card>
+
+            <Card className="bg-white border border-gray-200 shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
+              <CardContent className="p-8">
+                <div className="h-12 w-12 bg-primary/10 rounded-lg flex items-center justify-center mb-6">
+                  <Mail className="h-6 w-6 text-primary" />
+                </div>
+                <h3 className="text-xl font-semibold text-gray-900 mb-4">Email Automation</h3>
+                <p className="text-gray-600 mb-6 leading-relaxed">
+                  Smart email campaigns, automated follow-ups, and personalized communication workflows.
+                </p>
+                <ul className="space-y-3">
+                  <li className="flex items-center text-sm text-gray-700">
+                    <Check className="h-4 w-4 text-primary mr-3 flex-shrink-0" />
+                    Automated campaigns
+                  </li>
+                  <li className="flex items-center text-sm text-gray-700">
+                    <Check className="h-4 w-4 text-primary mr-3 flex-shrink-0" />
+                    Smart scheduling
+                  </li>
+                  <li className="flex items-center text-sm text-gray-700">
+                    <Check className="h-4 w-4 text-primary mr-3 flex-shrink-0" />
+                    Personalization
+                  </li>
+                </ul>
+              </CardContent>
+            </Card>
+
+            <Card className="bg-white border border-gray-200 shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
+              <CardContent className="p-8">
+                <div className="h-12 w-12 bg-primary/10 rounded-lg flex items-center justify-center mb-6">
+                  <Bot className="h-6 w-6 text-primary" />
+                </div>
+                <h3 className="text-xl font-semibold text-gray-900 mb-4">AI Assistant</h3>
+                <p className="text-gray-600 mb-6 leading-relaxed">
+                  Intelligent AI-powered assistance for content generation, data analysis, and workflow optimization.
+                </p>
+                <ul className="space-y-3">
+                  <li className="flex items-center text-sm text-gray-700">
+                    <Check className="h-4 w-4 text-primary mr-3 flex-shrink-0" />
+                    Content generation
+                  </li>
+                  <li className="flex items-center text-sm text-gray-700">
+                    <Check className="h-4 w-4 text-primary mr-3 flex-shrink-0" />
+                    Data insights
+                  </li>
+                  <li className="flex items-center text-sm text-gray-700">
+                    <Check className="h-4 w-4 text-primary mr-3 flex-shrink-0" />
+                    Process optimization
+                  </li>
+                </ul>
+              </CardContent>
+            </Card>
+
+            <Card className="bg-white border border-gray-200 shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
+              <CardContent className="p-8">
+                <div className="h-12 w-12 bg-primary/10 rounded-lg flex items-center justify-center mb-6">
+                  <BarChart3 className="h-6 w-6 text-primary" />
+                </div>
+                <h3 className="text-xl font-semibold text-gray-900 mb-4">Analytics & Reporting</h3>
+                <p className="text-gray-600 mb-6 leading-relaxed">
+                  Comprehensive analytics dashboard with real-time insights and custom reporting capabilities.
+                </p>
+                <ul className="space-y-3">
+                  <li className="flex items-center text-sm text-gray-700">
+                    <Check className="h-4 w-4 text-primary mr-3 flex-shrink-0" />
+                    Real-time dashboard
+                  </li>
+                  <li className="flex items-center text-sm text-gray-700">
+                    <Check className="h-4 w-4 text-primary mr-3 flex-shrink-0" />
+                    Custom reports
+                  </li>
+                  <li className="flex items-center text-sm text-gray-700">
+                    <Check className="h-4 w-4 text-primary mr-3 flex-shrink-0" />
+                    Performance metrics
+                  </li>
+                </ul>
+              </CardContent>
+            </Card>
+
+            <Card className="bg-white border border-gray-200 shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
+              <CardContent className="p-8">
+                <div className="h-12 w-12 bg-primary/10 rounded-lg flex items-center justify-center mb-6">
+                  <Users className="h-6 w-6 text-primary" />
+                </div>
+                <h3 className="text-xl font-semibold text-gray-900 mb-4">Client Management</h3>
+                <p className="text-gray-600 mb-6 leading-relaxed">
+                  Centralized client database with contact management, interaction history, and communication tools.
+                </p>
+                <ul className="space-y-3">
+                  <li className="flex items-center text-sm text-gray-700">
+                    <Check className="h-4 w-4 text-primary mr-3 flex-shrink-0" />
+                    Contact database
+                  </li>
+                  <li className="flex items-center text-sm text-gray-700">
+                    <Check className="h-4 w-4 text-primary mr-3 flex-shrink-0" />
+                    Interaction history
+                  </li>
+                  <li className="flex items-center text-sm text-gray-700">
+                    <Check className="h-4 w-4 text-primary mr-3 flex-shrink-0" />
+                    Communication tools
+                  </li>
+                </ul>
+              </CardContent>
+            </Card>
+
+            <Card className="bg-white border border-gray-200 shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
+              <CardContent className="p-8">
+                <div className="h-12 w-12 bg-primary/10 rounded-lg flex items-center justify-center mb-6">
+                  <Clock className="h-6 w-6 text-primary" />
+                </div>
+                <h3 className="text-xl font-semibold text-gray-900 mb-4">Scheduling & Booking</h3>
+                <p className="text-gray-600 mb-6 leading-relaxed">
+                  Automated appointment scheduling, booking management, and calendar integration for seamless planning.
+                </p>
+                <ul className="space-y-3">
+                  <li className="flex items-center text-sm text-gray-700">
+                    <Check className="h-4 w-4 text-primary mr-3 flex-shrink-0" />
+                    Automated scheduling
+                  </li>
+                  <li className="flex items-center text-sm text-gray-700">
+                    <Check className="h-4 w-4 text-primary mr-3 flex-shrink-0" />
+                    Calendar integration
+                  </li>
+                  <li className="flex items-center text-sm text-gray-700">
+                    <Check className="h-4 w-4 text-primary mr-3 flex-shrink-0" />
+                    Booking management
+                  </li>
+                </ul>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </section>
+
+      {/* Website Creation Service Section */}
+      <section className="py-16 bg-white border-t border-b border-gray-100">
+        <div className="max-w-4xl mx-auto px-4 text-center">
+          <div className="mx-auto mb-8 flex items-center justify-center w-16 h-16 rounded-full bg-primary/10">
+            <FileText className="h-8 w-8 text-primary" />
+          </div>
+          <h2 className="text-3xl font-bold text-gray-900 mb-4">Website Creation for Your Business</h2>
+          <p className="text-lg text-gray-700 mb-6 max-w-2xl mx-auto">
+            Need a new website? We build professional, modern websites for businesses of all sizes. Simply provide your design and feature requirements—our team will handle the rest, from development to launch.
+          </p>
+          <Button asChild size="lg" className="bg-primary hover:bg-primary/90">
+            <Link href="/website-quote">Get a Website Quote</Link>
           </Button>
-          <Button size="sm">Get Started</Button>
         </div>
-      </header>
+      </section>
 
-      <main className="flex-1">
-        <section className="w-full py-12 md:py-24 lg:py-32">
-          <div className="container px-4 md:px-6">
-            <div className="flex flex-col items-center justify-center space-y-4 text-center">
-              <div className="space-y-2">
-                <h1 className="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl lg:text-6xl">
-                  Automate Your Invoicing & Email Workflows
-                </h1>
-                <p className="mx-auto max-w-[700px] text-muted-foreground md:text-xl">
-                  Save time and reduce errors with AutoFlow. Create, send, and track invoices automatically.
-                </p>
-              </div>
-              <div className="flex flex-col gap-2 sm:flex-row">
-                <Button size="lg" asChild>
-                  <Link href="/login">
-                    Get Started
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                  </Link>
-                </Button>
-                <Button variant="outline" size="lg">
-                  Learn More
-                </Button>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="w-full bg-muted/50 py-12 md:py-24 lg:py-32">
-          <div className="container px-4 md:px-6">
-            <div className="mx-auto grid max-w-5xl items-center gap-6 lg:grid-cols-2 lg:gap-12">
-              <div className="space-y-4">
-                <div className="inline-block rounded-lg bg-muted px-3 py-1 text-sm">Invoice Automation</div>
-                <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl">Streamline Your Invoicing Process</h2>
-                <p className="text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-                  Create, send, and track invoices with ease. Set up recurring invoices and get paid faster.
-                </p>
-                <ul className="grid gap-2">
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    <span>Create and send professional invoices</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    <span>Schedule recurring invoices</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    <span>Track payment status in real-time</span>
-                  </li>
-                </ul>
-              </div>
-              <div className="flex justify-center">
-                <div className="relative h-[350px] w-[350px] rounded-lg bg-muted p-2">
-                  <FileText className="absolute left-1/2 top-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2 text-primary opacity-20" />
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="w-full py-12 md:py-24 lg:py-32">
-          <div className="container px-4 md:px-6">
-            <div className="mx-auto grid max-w-5xl items-center gap-6 lg:grid-cols-2 lg:gap-12">
-              <div className="flex justify-center lg:order-last">
-                <div className="relative h-[350px] w-[350px] rounded-lg bg-muted p-2">
-                  <Mail className="absolute left-1/2 top-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2 text-primary opacity-20" />
-                </div>
-              </div>
-              <div className="space-y-4">
-                <div className="inline-block rounded-lg bg-muted px-3 py-1 text-sm">Email Automation</div>
-                <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl">Personalized Email Campaigns</h2>
-                <p className="text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-                  Create email templates with variables and trigger emails based on actions or schedules.
-                </p>
-                <ul className="grid gap-2">
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    <span>Design custom email templates</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    <span>Automate email sequences</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-primary" />
-                    <span>Track email engagement</span>
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="w-full bg-muted/50 py-12 md:py-24 lg:py-32">
-          <div className="container px-4 md:px-6">
-            <div className="mx-auto flex max-w-5xl flex-col items-center justify-center gap-4 text-center">
-              <div className="space-y-2">
-                <h2 className="text-3xl font-bold tracking-tighter sm:text-4xl">Ready to Automate Your Business?</h2>
-                <p className="mx-auto max-w-[600px] text-muted-foreground md:text-xl">
-                  Join thousands of businesses saving time and money with AutoFlow.
-                </p>
-              </div>
-              <div className="flex flex-col gap-2 sm:flex-row">
-                <Button size="lg" asChild>
-                  <Link href="/login">
-                    Get Started for Free
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                  </Link>
-                </Button>
-                <Button variant="outline" size="lg">
-                  Schedule a Demo
-                </Button>
-              </div>
-            </div>
-          </div>
-        </section>
-      </main>
-
-      <footer className="border-t bg-muted/40">
-        <div className="container flex flex-col gap-6 py-8 md:flex-row md:items-center md:justify-between md:py-12">
-          <div className="flex items-center gap-2 font-semibold">
-            <span className="h-6 w-6 rounded-md bg-primary text-xs font-medium text-primary-foreground flex items-center justify-center">
-              AF
-            </span>
-            <span>AutoFlow</span>
-          </div>
-          <nav className="flex flex-wrap gap-4 sm:gap-6">
-            <Link href="#" className="text-sm text-muted-foreground hover:underline">
-              About
+      {/* CTA Section */}
+      <section className="py-20 bg-primary">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <h2 className="text-3xl font-bold text-white sm:text-4xl">
+            Ready to Transform Your Business?
+          </h2>
+          <p className="mt-4 text-lg text-primary-foreground/90 max-w-2xl mx-auto">
+            Join thousands of businesses already using our automation platform to streamline operations and boost productivity.
+          </p>
+          <div className="mt-8">
+            <Link href="/dashboard">
+              <Button size="lg" className="bg-white text-primary hover:bg-primary-foreground hover:text-primary">
+                Access Your Dashboard
+                <ArrowRight className="ml-2 h-5 w-5" />
+              </Button>
             </Link>
-            <Link href="#" className="text-sm text-muted-foreground hover:underline">
-              Features
-            </Link>
-            <Link href="#" className="text-sm text-muted-foreground hover:underline">
-              Pricing
-            </Link>
-            <Link href="#" className="text-sm text-muted-foreground hover:underline">
-              Contact
-            </Link>
-          </nav>
-          <div className="text-sm text-muted-foreground">© 2025 AutoFlow. All rights reserved.</div>
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="bg-gray-900 py-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center">
+            <div className="flex items-center justify-center mb-4">
+              <div className="h-8 w-8 bg-primary rounded-lg flex items-center justify-center">
+                <span className="text-white font-bold text-sm">AF</span>
+              </div>
+              <span className="ml-3 text-xl font-semibold text-white">AutoFlow</span>
+            </div>
+            <p className="text-gray-400">
+              Streamlining business operations with intelligent automation.
+            </p>
+            <p className="text-gray-500 text-sm mt-4">
+              © 2024 AutoFlow. All rights reserved.
+            </p>
+          </div>
         </div>
       </footer>
     </div>
-  )
+  );
 }

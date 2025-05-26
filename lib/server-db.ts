@@ -30,11 +30,11 @@ export async function query(sql: string, params: any[] = []) {
 
 // User-related database functions
 export async function getUserByEmail(email: string) {
-  const users = (await query("SELECT id, name, email, password_hash FROM users WHERE email = ?", [email])) as any[]
+  const users = (await query("SELECT id, name, email, role, password_hash FROM users WHERE email = ?", [email])) as any[]
   return users.length > 0 ? users[0] : null
 }
 
 export async function getUserById(id: number) {
-  const users = (await query("SELECT id, name, email FROM users WHERE id = ?", [id])) as any[]
+  const users = (await query("SELECT id, name, email, role FROM users WHERE id = ?", [id])) as any[]
   return users.length > 0 ? (users[0] as User) : null
 } 
