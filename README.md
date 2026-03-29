@@ -1,6 +1,6 @@
 # Invoice and Email
 
-A university project focused on generating invoices and handling email workflows.
+A project focused on generating invoices and handling email workflows.
 
 ## Repository
 
@@ -20,4 +20,4 @@ This repository is maintained under the `mahir2002` account.
 
 ## Notes
 
-This repo is a personal copy for portfolio and university project history.
+This repo is a personal project.
